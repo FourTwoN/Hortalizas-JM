@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: semilleros-db
+    environment:
+      POSTGRES_DB: semilleros_db
+      POSTGRES_USER: semilleros
+      POSTGRES_PASSWORD: semilleros123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - semilleros-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U semilleros -d semilleros_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: semilleros-backend
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: semilleros_db
+      DB_USERNAME: semilleros
+      DB_PASSWORD: semilleros123
+      JWT_SECRET: bXlTZWNyZXRLZXlGb3JKV1RUb2tlbkdlbmVyYXRpb25UaGF0SXNBdExlYXN0MjU2Qml0c0xvbmcyMDI0IQ==
+      CORS_ORIGINS: http://localhost:3000,http://localhost:80,http://localhost
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - semilleros-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+        VITE_GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+    container_name: semilleros-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - semilleros-network
+
+networks:
+  semilleros-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
