@@ -21,15 +21,15 @@ const defaultCenter = {
   lng: -68.8458,
 };
 
-const mapOptions: google.maps.MapOptions = {
+const getMapOptions = (): google.maps.MapOptions => ({
   mapTypeId: 'satellite',
   mapTypeControl: true,
   mapTypeControlOptions: {
-    position: google.maps.ControlPosition?.TOP_RIGHT,
+    position: window.google?.maps?.ControlPosition?.TOP_RIGHT,
   },
   fullscreenControl: true,
   streetViewControl: false,
-};
+});
 
 export default function MapPage() {
   const { isAdmin, isTecnico } = useAuthStore();
@@ -138,7 +138,7 @@ export default function MapPage() {
             mapContainerStyle={mapContainerStyle}
             center={center}
             zoom={mapData?.centroMapa?.zoom || 10}
-            options={mapLoaded ? mapOptions : undefined}
+            options={mapLoaded ? getMapOptions() : undefined}
           >
             {filteredCultivos.map((cultivo) => {
               const poligono = parsePoligono(cultivo.poligono);
@@ -162,14 +162,14 @@ export default function MapPage() {
                   <Marker
                     position={{ lat: cultivo.latitud, lng: cultivo.longitud }}
                     onClick={() => handleCultivoClick(cultivo)}
-                    icon={{
-                      path: google.maps.SymbolPath?.CIRCLE || 0,
+                    icon={mapLoaded && window.google ? {
+                      path: window.google.maps.SymbolPath.CIRCLE,
                       scale: 8,
                       fillColor: color,
                       fillOpacity: 1,
                       strokeColor: '#ffffff',
                       strokeWeight: 2,
-                    }}
+                    } : undefined}
                   />
                 </div>
               );

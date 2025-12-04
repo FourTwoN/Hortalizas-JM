@@ -19,7 +19,7 @@ public interface ProductorRepository extends JpaRepository<Productor, Long> {
 
     List<Productor> findByActivoTrue();
 
-    @Query("SELECT MAX(CAST(p.codigo AS integer)) FROM Productor p WHERE p.codigo ~ '^[0-9]+$'")
+    @Query(value = "SELECT MAX(CAST(codigo AS integer)) FROM productores WHERE codigo SIMILAR TO '[0-9]+'", nativeQuery = true)
     Integer findMaxCodigoNumerico();
 
     @Query("SELECT p FROM Productor p LEFT JOIN FETCH p.cultivos WHERE p.id = :id")
